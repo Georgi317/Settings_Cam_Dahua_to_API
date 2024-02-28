@@ -15,19 +15,26 @@ Set-Location C:\Video\
 
 #Импорт настроек согласно названию оп из файла
 #Батайск
-#$DNS = '10.0.44.1'
+#$ipl = (Import-Csv ./CamL_BAT.txt).IP
+$ipl = (Import-Csv ./CamL_BAT_New.txt).IP
+$DNS = '10.0.44.1'
 
 #Краснодар
+#$ipl = (Import-Csv ./CamL_KRD.txt).IP
+#$ipl = (Import-Csv ./CamL_KRD_New.txt).IP
 #$DNS = '10.0.61.1'
 
-#Хутор     
+#Хутор
+#$ipl = (Import-Csv ./CamL_Hutor.txt).IP
+#$ipl = (Import-Csv ./CamL_Hutor_New.txt).IP     
 #$DNS = '10.0.20.1'
 
+#Новые камеры
+#$ipl = (Import-Csv ./CamLNew.txt).IP
+#$DNS = '10.0.44.1'
 
 
-for ($i=252; $i -le 254; $i++)
-{
-    $IP = "10.0.45." + $i
+foreach($ip in $ipl) {
 
 #Write-host (Import-Csv ./CameraList.txt).IP
 
