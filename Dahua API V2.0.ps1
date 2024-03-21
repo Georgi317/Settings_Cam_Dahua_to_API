@@ -11,13 +11,6 @@ $webclient.Credentials = $creds
 #}
 
 #Импорт настроек согласно названию оп из файла
-#Батайск
-#$ipl = (Import-Csv ./CamL_BAT.txt).IP
-
-#Краснодар
-#$ipl = (Import-Csv ./CamL_KRD.txt).IP
-
-#Хутор
 #$ipl = (Import-Csv ./CamL_Hutor.txt).IP    
 
 
@@ -31,22 +24,22 @@ foreach($ip in $ipl) {
 Invoke-RestMethod -uri "http://$ip/cgi-bin/configManager.cgi?action=setConfig&Language=Russian"  -Credential $cred 
 
 #команда указывает какой днс записать в камеру. ДНС писать нужно в [] и 0 или 1 в ковычках, а так же вместо interface, пишем название интерфейса, в даном случае eth0
-Invoke-RestMethod -uri "http://$ip/cgi-bin/configManager.cgi?action=setConfig&Network.eth0.DnsServers[0]=10.0.44.1"  -Credential $cred
+Invoke-RestMethod -uri "http://$ip/cgi-bin/configManager.cgi?action=setConfig&Network.eth0.DnsServers[0]="  -Credential $cred
 
 #команда указывает какой днс записать в камеру. ДНС писать нужно в [] и 0 или 1 в ковычках, а так же вместо interface, пишем название интерфейса, в даном случае eth0
-Invoke-RestMethod -uri "http://$ip/cgi-bin/configManager.cgi?action=setConfig&Network.eth0.DnsServers[1]=10.0.17.7"  -Credential $cred
+Invoke-RestMethod -uri "http://$ip/cgi-bin/configManager.cgi?action=setConfig&Network.eth0.DnsServers[1]="  -Credential $cred
 
 #Указание маски
-#Invoke-RestMethod -uri "http://$ip/cgi-bin/configManager.cgi?action=setConfig&Network.eth0.SubnetMask=255.255.254.0" -Headers $header -Credential $cred
+#Invoke-RestMethod -uri "http://$ip/cgi-bin/configManager.cgi?action=setConfig&Network.eth0.SubnetMask=255.255.255.0" -Headers $header -Credential $cred
 
 #Указание шлюза
-#Invoke-RestMethod -uri "http://$ip/cgi-bin/configManager.cgi?action=setConfig&Network.eth0.DefaultGateway=10.0.44.1" -Headers $header -Credential $cred
+#Invoke-RestMethod -uri "http://$ip/cgi-bin/configManager.cgi?action=setConfig&Network.eth0.DefaultGateway=" -Headers $header -Credential $cred
 
 #Указание временной зоны
 Invoke-RestMethod -uri "http://$ip/cgi-bin/configManager.cgi?action=setConfig&NTP.TimeZone=3"  -Credential $cred
 
 #Указываем NTP адресс сервера
-Invoke-RestMethod -uri "http://$ip/cgi-bin/configManager.cgi?action=setConfig&NTP.Address=ntp.pr-lg.ru"  -Credential $cred
+Invoke-RestMethod -uri "http://$ip/cgi-bin/configManager.cgi?action=setConfig&NTP.Address=ntp"  -Credential $cred
 
 #Включение NTP
 Invoke-RestMethod -uri "http://$ip/cgi-bin/configManager.cgi?action=setConfig&NTP.Enable=true" -Credential $cred
