@@ -1,7 +1,7 @@
 #Авторизация
 #Автоматическое подставление логина и пароль
 $webclient = New-Object System.Net.WebClient
-$creds = New-Object System.Net.NetworkCredential("admin","r@vthf123");
+$creds = New-Object System.Net.NetworkCredential("User","Pss");
 $webclient.Credentials = $creds
 
 #Ручное подставление логина и пароля
