@@ -15,24 +15,10 @@ $webclient.Credentials = $creds
 Set-Location C:\Video\
 
 #Импорт настроек согласно названию оп из файла
-#Батайск
 $ipl = (Import-Csv ./CamL_BAT.txt).IP
 #$ipl = (Import-Csv ./CamL_BAT_New.txt).IP
-$DNS = '10.0.44.1'
+$DNS = ''
 
-#Краснодар
-#$ipl = (Import-Csv ./CamL_KRD.txt).IP
-#$ipl = (Import-Csv ./CamL_KRD_New.txt).IP
-#$DNS = '10.0.61.1'
-
-#Хутор
-#$ipl = (Import-Csv ./CamL_Hutor.txt).IP
-#$ipl = (Import-Csv ./CamL_Hutor_New.txt).IP     
-#$DNS = '10.0.20.1'
-
-#Новые камеры
-#$ipl = (Import-Csv ./CamLNew.txt).IP
-#$DNS = '10.0.44.1'
 
 
 foreach($ip in $ipl) {
@@ -44,28 +30,28 @@ Invoke-RestMethod -uri "$URLset&Network.eth0.DnsServers[0]=$DNS"  -Credential $c
 Write-host -uri "$URLset&Network.eth0.DnsServers[0]=$DNS"  -Credential $cred
 
 #команда указывает какой днс записать в камеру. В [] нужно указать 0 или 1 в ковычках, а так же вместо interface, пишем название интерфейса, в даном случае eth0
-Invoke-RestMethod -uri "$URLset&Network.eth0.DnsServers[1]=10.0.17.7"  -Credential $cred
-Write-host -uri "$URLset&Network.eth0.DnsServers[1]=10.0.17.7"  -Credential $cred
+Invoke-RestMethod -uri "$URLset&Network.eth0.DnsServers[1]="  -Credential $cred
+Write-host -uri "$URLset&Network.eth0.DnsServers[1]="  -Credential $cred
 
 #Указание языка системы
 Invoke-RestMethod -uri "$URLset&Language=Russian"  -Credential $cred 
 Write-host -uri "$URLset&Language=Russian"  -Credential $cred 
 
 #Указание маски
-#Invoke-RestMethod -uri "$URLset&Network.eth0.SubnetMask=255.255.254.0" -Headers $header -Credential $cred
-#Write-host -uri "$URLset&Network.eth0.SubnetMask=255.255.254.0" -Headers $header -Credential $cred
+#Invoke-RestMethod -uri "$URLset&Network.eth0.SubnetMask=255.255.255.0" -Headers $header -Credential $cred
+#Write-host -uri "$URLset&Network.eth0.SubnetMask=255.255.255.0" -Headers $header -Credential $cred
 
 #Указание шлюза
-#Invoke-RestMethod -uri "$URLset&Network.eth0.DefaultGateway=10.0.44.1" -Headers $header -Credential $cred
-#Write-host -uri "$URLset&Network.eth0.DefaultGateway=10.0.44.1" -Headers $header -Credential $cred
+#Invoke-RestMethod -uri "$URLset&Network.eth0.DefaultGateway=" -Headers $header -Credential $cred
+#Write-host -uri "$URLset&Network.eth0.DefaultGateway=" -Headers $header -Credential $cred
 
 #Указание временной зоны
 Invoke-RestMethod -uri "$URLset&NTP.TimeZone=3"  -Credential $cred
 Write-host -uri "$URLset&NTP.TimeZone=3"  -Credential $cred
 
 #Указываем NTP адресс сервера
-Invoke-RestMethod -uri "$URLset&NTP.Address=ntp.pr-lg.ru"  -Credential $cred
-Write-host -uri "$URLset&NTP.Address=ntp.pr-lg.ru"  -Credential $cred
+Invoke-RestMethod -uri "$URLset&NTP.Address=ntp"  -Credential $cred
+Write-host -uri "$URLset&NTP.Address=ntp"  -Credential $cred
 
 #Включение NTP
 Invoke-RestMethod -uri "$URLset&NTP.Enable=true" -Credential $cred
