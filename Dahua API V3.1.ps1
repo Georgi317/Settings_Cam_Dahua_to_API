@@ -49,8 +49,8 @@ Invoke-RestMethod -uri "$URLset&NTP.TimeZone=3"  -Credential $cred
 Write-host -uri "$URLset&NTP.TimeZone=3"  -Credential $cred
 
 #Указываем NTP адресс сервера
-Invoke-RestMethod -uri "$URLset&NTP.Address=ntp.pr-lg.ru"  -Credential $cred
-Write-host -uri "$URLset&NTP.Address=ntp.pr-lg.ru"  -Credential $cred
+Invoke-RestMethod -uri "$URLset&NTP.Address=ntp"  -Credential $cred
+Write-host -uri "$URLset&NTP.Address=ntp"  -Credential $cred
 
 #Включение NTP
 Invoke-RestMethod -uri "$URLset&NTP.Enable=true" -Credential $cred
