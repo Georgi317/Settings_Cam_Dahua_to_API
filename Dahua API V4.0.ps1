@@ -4,15 +4,9 @@ $watch.Start()
 
 #Авторизация
 #Автоматическое подставление логина и пароля
-#$webclient = New-Object System.Net.WebClient
-#$creds = New-Object System.Net.NetworkCredential("admin", "r@vthf123");
-#$webclient.Credentials = $creds
-
-#Автоматическое подставление логина и пароля
-$user_="admin"
-$pass_ = "r@vthf123"
+$user_="User"
+$pass_ = "Password"
 $secpasswd_ = ConvertTo-SecureString $pass_ -AsPlainText -Force
-
 $cred_ = New-Object System.Management.Automation.PSCredential($user_, $secpasswd_)
 
 #Ручное подставление логина и пароля RestMethod
@@ -20,7 +14,6 @@ $cred_ = New-Object System.Management.Automation.PSCredential($user_, $secpasswd
 #$headers = @{
 #    Authorization = "Basic"
 #}
- 
 
 #
 #$DNS = '' 
@@ -29,12 +22,11 @@ $cred_ = New-Object System.Management.Automation.PSCredential($user_, $secpasswd
 
 
 #Диапазон IP адресов 
-for ($i =131; $i -le 192; $i++)
+for ($i =1; $i -le 255; $i++)
     {
     #Переменная для подставления IP адреса
     $IP = $IPL + $i
-
-   try
+try
     {
         #Отправляем запрос Invoke-WebRequest -Uri "http://$IP/cgi-bin/magicBox.cgi?action=getSystemInfo" и берем параметры StatusCode и StatusDescription
         $Response = Invoke-WebRequest -Uri "http://$IP/cgi-bin/magicBox.cgi?action=getSystemInfo" -Credential $cred_
@@ -42,9 +34,8 @@ for ($i =131; $i -le 192; $i++)
         $StatusCode = $Response.StatusCode
         $StatusDescription = $Response.StatusDescription
     } 
-
-    #Вылавлием необходимые нам данные
-    catch 
+#Вылавлием необходимые нам данные
+catch 
     {
         $StatusCode = $_.Exception.Response.StatusCode.value__
         $StatusDescription=$_.Exception.Response.StatusDescription.value__
@@ -54,9 +45,9 @@ for ($i =131; $i -le 192; $i++)
     $StatusCode
     $StatusDescription
 
-    #Если StatusCode равен 200 то выполняем все команды указанные ниже, если нет, то пропаскаем данный ip адрес 
-    $value = $StatusCode
-    if ( 200 -eq $value ) 
+#Если StatusCode равен 200 то выполняем все команды указанные ниже, если нет, то пропаскаем данный ip адрес 
+$value = $StatusCode
+if ( 200 -eq $value ) 
     {
         #Переменная для подставления IP адреса
         #$IP = $IPL + $i
@@ -81,8 +72,8 @@ for ($i =131; $i -le 192; $i++)
         Write-host -uri "$URLset&Network.eth0.DnsServers[0]=$DNS"  -Credential $cred_
 
         #команда указывает какой днс записать в камеру. В [] нужно указать 0 или 1 в ковычках, а так же вместо interface, пишем название интерфейса, в даном случае eth0
-        Invoke-RestMethod -uri "$URLset&Network.eth0.DnsServers[1]=10.0.17.7"  -Credential $cred_
-        Write-host -uri "$URLset&Network.eth0.DnsServers[1]=10.0.17.7"  -Credential $cred_
+        Invoke-RestMethod -uri "$URLset&Network.eth0.DnsServers[1]=DNS"  -Credential $cred_
+        Write-host -uri "$URLset&Network.eth0.DnsServers[1]=DNS"  -Credential $cred_
 
         #Указываем язык системы
         Invoke-RestMethod -uri "$URLset&Language=Russian"  -Credential $cred_
@@ -97,8 +88,8 @@ for ($i =131; $i -le 192; $i++)
         Write-host -uri "$URLset&NTP.Enable=true" -Credential $cred_
 
         #Указываем NTP адресс сервера
-        Invoke-RestMethod -uri "$URLset&NTP.Address=ntp.pr-lg.ru"  -Credential $cred_
-        Write-host -uri "$URLset&NTP.Address=ntp.pr-lg.ru"  -Credential $cred_
+        Invoke-RestMethod -uri "$URLset&NTP.Address=ntp"  -Credential $cred_
+        Write-host -uri "$URLset&NTP.Address=ntp"  -Credential $cred_
 
         #Выставление формата времени и даты " День-Месяц-Год Час-минуты-секунды "                     
         Invoke-RestMethod -uri "$URLset&Locales.TimeFormat=dd-MM-yyyy HH:mm:ss" -Credential $cred_
@@ -112,15 +103,7 @@ for ($i =131; $i -le 192; $i++)
         #Invoke-RestMethod -uri "http://$ip/cgi-bin/userManager.cgi?action=modifyPassword&name=admin&pwd=<пароль новый>&pwdOld=<Пароль старый>"  -Credential $cred
         #Write-host -uri "http://$ip/cgi-bin/userManager.cgi?action=modifyPassword&name=admin&pwd=<пароль новый>&pwdOld=<Пароль старый>"  -Credential $cred
     }
-
-    <#
-    if ( 200 -ne $value )
-    {
-     # сохраним IP адрес и все значения в файл 
-     Write-host "пиздец"
-     
-    }#>
-}
+    }
 
 #Остановка таймера и вывод времени выполнения скрипта
 $watch.Stop() 
