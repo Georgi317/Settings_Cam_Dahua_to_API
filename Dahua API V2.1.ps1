@@ -36,12 +36,12 @@ Invoke-RestMethod -uri "http://$ip/cgi-bin/configManager.cgi?action=setConfig&La
 Write-host -uri "http://$ip/cgi-bin/configManager.cgi?action=setConfig&Language=Russian"  -Credential $cred 
 
 #Указание маски
-#Invoke-RestMethod -uri "http://$ip/cgi-bin/configManager.cgi?action=setConfig&Network.eth0.SubnetMask=255.255.254.0" -Headers $header -Credential $cred
+#Invoke-RestMethod -uri "http://$ip/cgi-bin/configManager.cgi?action=setConfig&Network.eth0.SubnetMask=255.255.255.0" -Headers $header -Credential $cred
 #Write-host -uri "http://$ip/cgi-bin/configManager.cgi?action=setConfig&Network.eth0.SubnetMask=255.255.254.0" -Headers $header -Credential $cred
 
 #Указание шлюза
-#Invoke-RestMethod -uri "http://$ip/cgi-bin/configManager.cgi?action=setConfig&Network.eth0.DefaultGateway=10.0.44.1" -Headers $header -Credential $cred
-#Write-host -uri "http://$ip/cgi-bin/configManager.cgi?action=setConfig&Network.eth0.DefaultGateway=10.0.44.1" -Headers $header -Credential $cred
+#Invoke-RestMethod -uri "http://$ip/cgi-bin/configManager.cgi?action=setConfig&Network.eth0.DefaultGateway=" -Headers $header -Credential $cred
+#Write-host -uri "http://$ip/cgi-bin/configManager.cgi?action=setConfig&Network.eth0.DefaultGateway=" -Headers $header -Credential $cred
 
 #Указание временной зоны
 Invoke-RestMethod -uri "http://$ip/cgi-bin/configManager.cgi?action=setConfig&NTP.TimeZone=3"  -Credential $cred
