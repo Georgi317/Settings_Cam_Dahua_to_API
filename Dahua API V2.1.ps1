@@ -1,7 +1,7 @@
 #Авторизация
 #Автоматическое подставление логина и пароль
 $webclient = New-Object System.Net.WebClient
-$creds = New-Object System.Net.NetworkCredential("admin","r@vthf123");
+$creds = New-Object System.Net.NetworkCredential("User","Pass");
 $webclient.Credentials = $creds
 
 #Ручное подставление логина и пароля
@@ -13,25 +13,10 @@ $webclient.Credentials = $creds
 #папка с файлами  
 Set-Location C:\Video\
 
-#Импорт настроек согласно названию оп из файла
-#Батайск
-#$ipl = (Import-Csv ./CamL_BAT.txt).IP
-$ipl = (Import-Csv ./CamL_BAT_New.txt).IP
-$DNS = '10.0.44.1'
-
-#Краснодар
-#$ipl = (Import-Csv ./CamL_KRD.txt).IP
-#$ipl = (Import-Csv ./CamL_KRD_New.txt).IP
-#$DNS = '10.0.61.1'
-
-#Хутор
-#$ipl = (Import-Csv ./CamL_Hutor.txt).IP
-#$ipl = (Import-Csv ./CamL_Hutor_New.txt).IP     
-#$DNS = '10.0.20.1'
-
+#Импорт настроек согласно названию оп из файлf
 #Новые камеры
 #$ipl = (Import-Csv ./CamLNew.txt).IP
-#$DNS = '10.0.44.1'
+#$DNS = ''
 
 
 foreach($ip in $ipl) {
@@ -43,8 +28,8 @@ Invoke-RestMethod -uri "http://$ip/cgi-bin/configManager.cgi?action=setConfig&Ne
 Write-host -uri "http://$ip/cgi-bin/configManager.cgi?action=setConfig&Network.eth0.DnsServers[0]=$DNS"  -Credential $cred
 
 #команда указывает какой днс записать в камеру. В [] нужно указать 0 или 1 в ковычках, а так же вместо interface, пишем название интерфейса, в даном случае eth0
-Invoke-RestMethod -uri "http://$ip/cgi-bin/configManager.cgi?action=setConfig&Network.eth0.DnsServers[1]=10.0.17.7"  -Credential $cred
-Write-host -uri "http://$ip/cgi-bin/configManager.cgi?action=setConfig&Network.eth0.DnsServers[1]=10.0.17.7"  -Credential $cred
+Invoke-RestMethod -uri "http://$ip/cgi-bin/configManager.cgi?action=setConfig&Network.eth0.DnsServers[1]="  -Credential $cred
+Write-host -uri "http://$ip/cgi-bin/configManager.cgi?action=setConfig&Network.eth0.DnsServers[1]="  -Credential $cred
 
 #Указание языка системы
 Invoke-RestMethod -uri "http://$ip/cgi-bin/configManager.cgi?action=setConfig&Language=Russian"  -Credential $cred 
@@ -63,8 +48,8 @@ Invoke-RestMethod -uri "http://$ip/cgi-bin/configManager.cgi?action=setConfig&NT
 Write-host -uri "http://$ip/cgi-bin/configManager.cgi?action=setConfig&NTP.TimeZone=3"  -Credential $cred
 
 #Указываем NTP адресс сервера
-Invoke-RestMethod -uri "http://$ip/cgi-bin/configManager.cgi?action=setConfig&NTP.Address=ntp.pr-lg.ru"  -Credential $cred
-Write-host -uri "http://$ip/cgi-bin/configManager.cgi?action=setConfig&NTP.Address=ntp.pr-lg.ru"  -Credential $cred
+Invoke-RestMethod -uri "http://$ip/cgi-bin/configManager.cgi?action=setConfig&NTP.Address=ntp"  -Credential $cred
+Write-host -uri "http://$ip/cgi-bin/configManager.cgi?action=setConfig&NTP.Address=ntp"  -Credential $cred
 
 #Включение NTP
 Invoke-RestMethod -uri "http://$ip/cgi-bin/configManager.cgi?action=setConfig&NTP.Enable=true" -Credential $cred
