@@ -1,109 +1,113 @@
+## Данный скрипт написан для удобной, комфортной и быстрой настройки камер Dahua при помощи отправки API запросов. 
+
 #Запуск таймера
 $watch = [System.Diagnostics.Stopwatch]::StartNew()
 $watch.Start()
 
 #Авторизация
-#Автоматическое подставление логина и пароля
-$user_="User"
-$pass_ = "Password"
+$user_ = "admin"
+$pass_ = "пароль от камер"
 $secpasswd_ = ConvertTo-SecureString $pass_ -AsPlainText -Force
 $cred_ = New-Object System.Management.Automation.PSCredential($user_, $secpasswd_)
+      
+# Получаем текущую дату
+$currentDate = Get-Date -Format "dd-MM-yyyy"
+# Файл для логов
+$logFile = "E:\Skripts\logs\logfiles\logfile_Cam_Dah_$currentDate.txt"
 
-#Ручное подставление логина и пароля RestMethod
-#$cred = Get-Credential
-#$headers = @{
-#    Authorization = "Basic"
-#}
+#IP адреса 
+$DNS = '10.2.6..1' 
+$IPL=  '10.2.6.'
+$NetMask= '255.255.255.128'
 
-#
-#$DNS = '' 
-#$IPL=  '.'
-#$NetMask= '255.255.255.0'
+#Новая сетка
+#$NewIPNetwork=
+#$NetMask=
+#$DNS=
 
-
-#Диапазон IP адресов 
-for ($i =1; $i -le 255; $i++)
-    {
-    #Переменная для подставления IP адреса
+#Подставляем IP адрес в запрос на проверку, если статус код 200, то выполняем команды, если не 200, то пишем в лог ошибку. 
+# Диапазон IP адресов
+for ($i = 135; $i -le 159; $i++) {
+    # Переменная для подставления IP адреса
     $IP = $IPL + $i
-try
-    {
-        #Отправляем запрос Invoke-WebRequest -Uri "http://$IP/cgi-bin/magicBox.cgi?action=getSystemInfo" и берем параметры StatusCode и StatusDescription
+
+    
+
+    # Отправляем запрос и сохраняем его в переменные для последующей работы
+    try {
+        # Отправляем запрос Invoke-WebRequest и берем параметры StatusCode и StatusDescription
         $Response = Invoke-WebRequest -Uri "http://$IP/cgi-bin/magicBox.cgi?action=getSystemInfo" -Credential $cred_
-        #Это будет выполнено только в том случае, если запрос Invoke-WebRequest выполнен успешно
+        # Записываем в переменные StatusCode и StatusDescription
         $StatusCode = $Response.StatusCode
         $StatusDescription = $Response.StatusDescription
     } 
-#Вылавлием необходимые нам данные
-catch 
-    {
+    catch {
         $StatusCode = $_.Exception.Response.StatusCode.value__
-        $StatusDescription=$_.Exception.Response.StatusDescription.value__
+        $StatusDescription = $_.Exception.Response.StatusDescription.value__
     }
 
-    #Выводим полученые данные с $Response = Invoke-WebRequest -Uri "http://$IP/cgi-bin/magicBox.cgi?action=getSystemInfo"
-    $StatusCode
-    $StatusDescription
+    # Выводим полученные данные
+    #$StatusCode
+    #$StatusDescription
+    Write-Host $IP $StatusCode $StatusDescription
+      
+    # Записываем в лог
+    Add-Content -Path $logFile -Value "[$(Get-Date)] $IP - Статус: $StatusCode, Описание: $StatusDescription"
+   
 
-#Если StatusCode равен 200 то выполняем все команды указанные ниже, если нет, то пропаскаем данный ip адрес 
-$value = $StatusCode
-if ( 200 -eq $value ) 
-    {
-        #Переменная для подставления IP адреса
-        #$IP = $IPL + $i
-
-        #Переменная с основной частью API команды 
+    # Если StatusCode равен 200, то выполняем все команды, указанные ниже
+    if (200 -eq $StatusCode) {    
+        # Переменная с основной частью API команды 
         $URLset = "http://$IP/cgi-bin/configManager.cgi?action=setConfig"
 
-        #Меняем IP адрес
-        #Invoke-RestMethod -uri "$URLset&Network.eth0.IPAddress=$NewIPNetwork" -Credential $cred_
-        #Write-host -uri "$URLset&Network.eth0.IPAddress=$NewIPNetwork" -Credential $cred_
+        # Сетевые настройки 
+        # Меняем IP адрес, маску, шлюз
+        # Write-host "IPAddress, SubnetMask, DefaultGateway"
+        # Invoke-RestMethod -uri "$URLset&Network.eth0.IPAddress=$NewIPNetwork&Network.eth0.SubnetMask=$NetMask&Network.eth0.DefaultGateway=$DNS" -Credential $cred_
+      #Add-Content -Path $logFile -Value "[$(Get-Date)] Заменили IP $IP адрес на $NewIPNetwork маску на $NetMask и шлюз 
 
-        #Указываем маску
-        #Invoke-RestMethod -uri "$URLset&Network.eth0.SubnetMask=$NetMask"  -Credential $cred_
-        #Write-host -uri "$URLset&Network.eth0.SubnetMask=$NetMask" -Credential $cred_
+        # Команда указывает, какой DNS записать в камеру
+        Write-host "DnsServers 0"
+        Invoke-RestMethod -uri "$URLset&Network.eth0.DnsServers[0]=$DNS" -Credential $cred_
+        Add-Content -Path $logFile -Value "[$(Get-Date)] Установлен DNS 0: $DNS на $IP"
+   
+        Write-host "DnsServers 1"
+        Invoke-RestMethod -uri "$URLset&Network.eth0.DnsServers[1]=10.0.17.7" -Credential $cred_
+        Add-Content -Path $logFile -Value "[$(Get-Date)] Установлен DNS 1: 10.0.17.7 на $IP"
 
-        #Указываем шлюз
-        #Invoke-RestMethod -uri "$URLset&Network.eth0.DefaultGateway=$DNS"  -Credential $cred_
-        #Write-host -uri "$URLset&Network.eth0.DefaultGateway=$DNS"  -Credential $cred_
-        
-        #команда указывает какой днс записать в камеру. В [] нужно указать 0 или 1 в ковычках, а так же вместо interface, пишем название интерфейса, в даном случае eth0
-        Invoke-RestMethod -uri "$URLset&Network.eth0.DnsServers[0]=$DNS"  -Credential $cred_
-        Write-host -uri "$URLset&Network.eth0.DnsServers[0]=$DNS"  -Credential $cred_
+        # Системные настройки
+        Write-host "Language"
+        Invoke-RestMethod -uri "$URLset&Language=Russian" -Credential $cred_
+        Add-Content -Path $logFile -Value "[$(Get-Date)] Установлен язык: Russian на $IP"
+   
+        # Настройка времени
+        Write-host "TimeZone"
+        Invoke-RestMethod -uri "$URLset&NTP.TimeZone=3" -Credential $cred_
+        Add-Content -Path $logFile -Value "[$(Get-Date)] Установлена временная зона: +3 на $IP"
+   
+        #Write-host "NTP.Address"
+        #Invoke-RestMethod -uri "$URLset&NTP.Address=ntp.pr-lg.ru" -Credential $cred_
+      #Add-Content -Path $logFile -Value "[$(Get-Date)] Установлен NTP адрес: ntp.pr-lg.ru на $IP"
 
-        #команда указывает какой днс записать в камеру. В [] нужно указать 0 или 1 в ковычках, а так же вместо interface, пишем название интерфейса, в даном случае eth0
-        Invoke-RestMethod -uri "$URLset&Network.eth0.DnsServers[1]=DNS"  -Credential $cred_
-        Write-host -uri "$URLset&Network.eth0.DnsServers[1]=DNS"  -Credential $cred_
-
-        #Указываем язык системы
-        Invoke-RestMethod -uri "$URLset&Language=Russian"  -Credential $cred_
-        Write-host -uri "$URLset&Language=Russian"  -Credential $cred_
-
-        #Указываем временную зону
-        Invoke-RestMethod -uri "$URLset&NTP.TimeZone=3"  -Credential $cred_
-        Write-host -uri "$URLset&NTP.TimeZone=3"  -Credential $cred_
-
-        #Включение NTP
-        Invoke-RestMethod -uri "$URLset&NTP.Enable=true" -Credential $cred_
-        Write-host -uri "$URLset&NTP.Enable=true" -Credential $cred_
-
-        #Указываем NTP адресс сервера
-        Invoke-RestMethod -uri "$URLset&NTP.Address=ntp"  -Credential $cred_
-        Write-host -uri "$URLset&NTP.Address=ntp"  -Credential $cred_
-
-        #Выставление формата времени и даты " День-Месяц-Год Час-минуты-секунды "                     
+        Write-host "NTP.Enable"
+        Invoke-RestMethod -uri "$URLset&NTP.Address=10.0.17.5&NTP.Enable=true" -Credential $cred_
+        Add-Content -Path $logFile -Value "[$(Get-Date)] Установлен адрес NTP и включен NTP на камере с адресом$IP"
+   
+        Write-host "TimeFormat"
         Invoke-RestMethod -uri "$URLset&Locales.TimeFormat=dd-MM-yyyy HH:mm:ss" -Credential $cred_
-        Write-host -uri "$URLset&Locales.TimeFormat=dd-MM-yyyy HH:mm:ss" -Credential $cred_
-              
-        #Выключение имени канала
+        Add-Content -Path $logFile -Value "[$(Get-Date)] Установлен формат времени на $IP : dd-MM-yyyy HH:mm:ss"
+   
+        # Настройки видео      
+        Write-host "EncodeBlend"
         Invoke-RestMethod -uri "$URLset&VideoWidget[0].ChannelTitle.EncodeBlend=false" -Credential $cred_
-        Write-host -uri "$URLset&VideoWidget[0].ChannelTitle.EncodeBlend=false" -Credential $cred_
-        
-        #Изменение пароля на камере
-        #Invoke-RestMethod -uri "http://$ip/cgi-bin/userManager.cgi?action=modifyPassword&name=admin&pwd=<пароль новый>&pwdOld=<Пароль старый>"  -Credential $cred
-        #Write-host -uri "http://$ip/cgi-bin/userManager.cgi?action=modifyPassword&name=admin&pwd=<пароль новый>&pwdOld=<Пароль старый>"  -Credential $cred
+        Add-Content -Path $logFile -Value "[$(Get-Date)] Выключено имя канала на $IP"
+
+        # Настройки видео      
+        Write-host "MotionDetect - Dejitter"
+        Invoke-RestMethod -uri "$URLset&MotionDetect.MotionDetect[0].EventHandler.Dejitter=1" -Credential $cred_
+        Add-Content -Path $logFile -Value "[$(Get-Date)] Устанавливает Антидизеринг на 1 единицу"        
     }
-    }
+}
 
 #Остановка таймера и вывод времени выполнения скрипта
 $watch.Stop() 
