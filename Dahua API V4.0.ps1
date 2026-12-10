@@ -13,7 +13,7 @@ $cred_ = New-Object System.Management.Automation.PSCredential($user_, $secpasswd
 # Получаем текущую дату
 $currentDate = Get-Date -Format "dd-MM-yyyy"
 # Файл для логов
-$logFile = "E:\Skripts\logs\logfiles\logfile_Cam_Dah_$currentDate.txt"
+$logFile = "С:\путь к вашему лог файлу\logfile_Cam_Dah_$currentDate.txt"
 
 #IP адреса 
 $DNS = '10.2.6.1' 
@@ -73,7 +73,7 @@ for ($i = 135; $i -le 159; $i++) {
    
         Write-host "DnsServers 1"
         Invoke-RestMethod -uri "$URLset&Network.eth0.DnsServers[1]=10.0.17.7" -Credential $cred_
-        Add-Content -Path $logFile -Value "[$(Get-Date)] Установлен DNS 1: 10.0.17.7 на $IP"
+        Add-Content -Path $logFile -Value "[$(Get-Date)] Установлен DNS 1: DNS сети камер на $IP"
 
         # Системные настройки
         Write-host "Language"
