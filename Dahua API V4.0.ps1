@@ -16,7 +16,7 @@ $currentDate = Get-Date -Format "dd-MM-yyyy"
 $logFile = "E:\Skripts\logs\logfiles\logfile_Cam_Dah_$currentDate.txt"
 
 #IP адреса 
-$DNS = '10.2.6..1' 
+$DNS = '10.2.6.1' 
 $IPL=  '10.2.6.'
 $NetMask= '255.255.255.128'
 
