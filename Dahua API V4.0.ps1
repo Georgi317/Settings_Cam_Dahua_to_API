@@ -73,7 +73,7 @@ for ($i = 135; $i -le 159; $i++) {
    
         Write-host "DnsServers 1"
         Invoke-RestMethod -uri "$URLset&Network.eth0.DnsServers[1]=10.0.17.7" -Credential $cred_
-        Add-Content -Path $logFile -Value "[$(Get-Date)] Установлен DNS 1: DNS сети камер на $IP"
+        Add-Content -Path $logFile -Value "[$(Get-Date)] Установлен DNS 1: Ваш DNS сервер $IP"
 
         # Системные настройки
         Write-host "Language"
