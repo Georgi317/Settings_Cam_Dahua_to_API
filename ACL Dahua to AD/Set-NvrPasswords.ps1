@@ -19,27 +19,7 @@ Import-Module (Join-Path $PSScriptRoot 'DahuaModule.psm1') -ErrorAction Stop -Fo
 # NvrList — копия из UpdateUsersDahua.ps1. Держите два списка синхронно:
 # смена пароля admin здесь ОБЯЗЫВАЕТ обновить Pass в обоих файлах.
 $NvrList = @(
-    [pscustomobject]@{ Name = 'MP1-NVR1';        Uri = 'http://192.168.33.10';  User = 'admin'; Pass = 'SK10-Reg-1998' }
-    [pscustomobject]@{ Name = 'MP1-NVR2';        Uri = 'http://192.168.33.11';  User = 'admin'; Pass = 'SK10-Reg-1998' }
-    [pscustomobject]@{ Name = 'MP1-NVR3';        Uri = 'http://192.168.33.12';  User = 'admin'; Pass = 'SK10-Reg-1998' }
-    [pscustomobject]@{ Name = 'MP2-NVR1';        Uri = 'http://192.168.34.10';  User = 'admin'; Pass = 'SK10-Reg-1998' }
-    [pscustomobject]@{ Name = 'MP2-NVR2';        Uri = 'http://192.168.34.11';  User = 'admin'; Pass = 'SK10-Reg-1998' }
-    [pscustomobject]@{ Name = 'MP2Parking-NVR3'; Uri = 'http://192.168.34.12';  User = 'admin'; Pass = 'SK10-Reg-1998' }
-    [pscustomobject]@{ Name = 'MP2Parking-NVR4'; Uri = 'http://192.168.34.13';  User = 'admin'; Pass = 'SK10-Reg-1998' }
-    [pscustomobject]@{ Name = 'NSN109-3-NVR1';   Uri = 'http://192.168.3.40';   User = 'admin'; Pass = 'SK10-Reg-1998' }
-    [pscustomobject]@{ Name = 'NSN109-3-NVR2';   Uri = 'http://192.168.3.41';   User = 'admin'; Pass = 'SK10-Reg-1998' }
-    [pscustomobject]@{ Name = 'NSN109-4-NVR1';   Uri = 'http://192.168.4.20';   User = 'admin'; Pass = 'SK10-Reg-1998' }
-    [pscustomobject]@{ Name = 'NSN109-4-NVR2';   Uri = 'http://192.168.4.21';   User = 'admin'; Pass = 'SK10-Reg-1998' }
-    [pscustomobject]@{ Name = 'NSN109-4-NVR3';   Uri = 'http://192.168.4.22';   User = 'admin'; Pass = 'SK10-Reg-1998' }
-    [pscustomobject]@{ Name = 'PHK-NVR2';        Uri = 'http://192.168.10.11';  User = 'admin'; Pass = 'SK10-Reg-1998' }
-    [pscustomobject]@{ Name = 'PHK-NVR3';        Uri = 'http://192.168.10.12';  User = 'admin'; Pass = 'sk10registr@tor' }
-    [pscustomobject]@{ Name = 'KSM-NVR2';        Uri = 'http://10.2.6.131';     User = 'admin'; Pass = 'SK10-Reg-1998' }
-    [pscustomobject]@{ Name = 'KSM-NVR3';        Uri = 'http://10.2.6.132';     User = 'admin'; Pass = 'SK10-Reg-1998' }
-    [pscustomobject]@{ Name = 'KTL-NVR1';        Uri = 'http://10.2.2.130';     User = 'admin'; Pass = 'SK10-Reg-1998' }
-    [pscustomobject]@{ Name = 'KTL-NVR2';        Uri = 'http://10.2.2.131';     User = 'admin'; Pass = 'SK10-Reg-1998' }
-    [pscustomobject]@{ Name = 'KTL-NVR3';        Uri = 'http://10.2.2.132';     User = 'admin'; Pass = 'SK10-Reg-1998' }
-    [pscustomobject]@{ Name = 'ERN10-NVR1';      Uri = 'http://10.2.17.130';    User = 'zbx';   Pass = 'h3pQ973W-v' }
-    [pscustomobject]@{ Name = 'LNK-NVR2';        Uri = 'http://192.168.0.103';  User = 'admin'; Pass = 'SK10-Reg-1998' }
+    [pscustomobject]@{ Name = 'имя регистратора'; Uri = 'http://IP адрес регистратора'; User = 'admin'; Pass = ''
 )
 
 $script:LogFile = Join-Path $PSScriptRoot 'nvr-passwords.log'
