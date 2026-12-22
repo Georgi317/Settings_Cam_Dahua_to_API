@@ -1,9 +1,9 @@
-# Set-NvrPasswords.ps1 — смена паролей на регистраторах Dahua (v1.0)
-# По умолчанию dry-run: показывает, ЧТО будет сменено, ничего не меняя.
-# Для применения: -Apply + один из вариантов пароля (-NewPassword, -AskPassword, -Generate).
+# Set-NvrPasswords.ps1 вЂ” СЃРјРµРЅР° РїР°СЂРѕР»РµР№ РЅР° СЂРµРіРёСЃС‚СЂР°С‚РѕСЂР°С… Dahua (v1.0)
+# РџРѕ СѓРјРѕР»С‡Р°РЅРёСЋ dry-run: РїРѕРєР°Р·С‹РІР°РµС‚, Р§РўРћ Р±СѓРґРµС‚ СЃРјРµРЅРµРЅРѕ, РЅРёС‡РµРіРѕ РЅРµ РјРµРЅСЏСЏ.
+# Р”Р»СЏ РїСЂРёРјРµРЅРµРЅРёСЏ: -Apply + РѕРґРёРЅ РёР· РІР°СЂРёР°РЅС‚РѕРІ РїР°СЂРѕР»СЏ (-NewPassword, -AskPassword, -Generate).
 param(
     [string]$Nvr,
-    [string[]]$Users = @(),           # логины; если не заданы — спросит интерактивно
+    [string[]]$Users = @(),           # Р»РѕРіРёРЅС‹; РµСЃР»Рё РЅРµ Р·Р°РґР°РЅС‹ вЂ” СЃРїСЂРѕСЃРёС‚ РёРЅС‚РµСЂР°РєС‚РёРІРЅРѕ
     [switch]$All,
     [string]$NewPassword = '',
     [switch]$AskPassword,
@@ -16,8 +16,8 @@ param(
 $ErrorActionPreference = 'Stop'
 Import-Module (Join-Path $PSScriptRoot 'DahuaModule.psm1') -ErrorAction Stop -Force
 
-# NvrList — копия из UpdateUsersDahua.ps1. Держите два списка синхронно:
-# смена пароля admin здесь ОБЯЗЫВАЕТ обновить Pass в обоих файлах.
+# NvrList вЂ” РєРѕРїРёСЏ РёР· UpdateUsersDahua.ps1. Р”РµСЂР¶РёС‚Рµ РґРІР° СЃРїРёСЃРєР° СЃРёРЅС…СЂРѕРЅРЅРѕ:
+# СЃРјРµРЅР° РїР°СЂРѕР»СЏ admin Р·РґРµСЃСЊ РћР‘РЇР—Р«Р’РђР•Рў РѕР±РЅРѕРІРёС‚СЊ Pass РІ РѕР±РѕРёС… С„Р°Р№Р»Р°С….
 $NvrList = @(
     [pscustomobject]@{ Name = 'MP1-NVR1';        Uri = 'http://192.168.33.10';  User = 'admin'; Pass = 'SK10-Reg-1998' }
     [pscustomobject]@{ Name = 'MP1-NVR2';        Uri = 'http://192.168.33.11';  User = 'admin'; Pass = 'SK10-Reg-1998' }
@@ -50,51 +50,51 @@ function Log {
     Add-Content -LiteralPath $script:LogFile -Value $line -Encoding UTF8
 }
 
-# ---------- цели ----------
+# ---------- С†РµР»Рё ----------
 $targets = @($NvrList)
 if ($Nvr) {
     $targets = @($NvrList | Where-Object { $_.Name -ieq $Nvr -or $_.Uri -like ('*' + $Nvr + '*') })
-    if ($targets.Count -eq 0) { throw ('В NvrList не найден регистратор по "' + $Nvr + '"') }
+    if ($targets.Count -eq 0) { throw ('Р’ NvrList РЅРµ РЅР°Р№РґРµРЅ СЂРµРіРёСЃС‚СЂР°С‚РѕСЂ РїРѕ "' + $Nvr + '"') }
 }
 
-# ---------- пароль ----------
+# ---------- РїР°СЂРѕР»СЊ ----------
 $script:Pass = $null
 if ($Apply) {
     if ($Generate) {
-        Log 'Пароли: уникальные для каждой учётки (New-DahuaPassword)'
+        Log 'РџР°СЂРѕР»Рё: СѓРЅРёРєР°Р»СЊРЅС‹Рµ РґР»СЏ РєР°Р¶РґРѕР№ СѓС‡С‘С‚РєРё (New-DahuaPassword)'
     } elseif ($NewPassword) {
-        if ($NewPassword.Length -lt 8) { throw 'Пароль короче 8 символов — прошивка может его не принять.' }
+        if ($NewPassword.Length -lt 8) { throw 'РџР°СЂРѕР»СЊ РєРѕСЂРѕС‡Рµ 8 СЃРёРјРІРѕР»РѕРІ вЂ” РїСЂРѕС€РёРІРєР° РјРѕР¶РµС‚ РµРіРѕ РЅРµ РїСЂРёРЅСЏС‚СЊ.' }
         $script:Pass = $NewPassword
-        Log 'Пароль: задан вручную (-NewPassword). В лог НЕ пишется.'
+        Log 'РџР°СЂРѕР»СЊ: Р·Р°РґР°РЅ РІСЂСѓС‡РЅСѓСЋ (-NewPassword). Р’ Р»РѕРі РќР• РїРёС€РµС‚СЃСЏ.'
     } elseif ($AskPassword) {
-        $p1 = Read-Host -AsSecureString 'Новый пароль'
-        $p2 = Read-Host -AsSecureString 'Повторите'
+        $p1 = Read-Host -AsSecureString 'РќРѕРІС‹Р№ РїР°СЂРѕР»СЊ'
+        $p2 = Read-Host -AsSecureString 'РџРѕРІС‚РѕСЂРёС‚Рµ'
         $b1 = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($p1)
         $b2 = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($p2)
         $t1 = [Runtime.InteropServices.Marshal]::PtrToStringAuto($b1)
         $t2 = [Runtime.InteropServices.Marshal]::PtrToStringAuto($b2)
         [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($b1)
         [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($b2)
-        if ($t1 -cne $t2) { throw 'Пароли не совпадают — запуск прерван.' }
-        if ($t1.Length -lt 8) { throw 'Пароль короче 8 символов — прошивка может его не принять.' }
+        if ($t1 -cne $t2) { throw 'РџР°СЂРѕР»Рё РЅРµ СЃРѕРІРїР°РґР°СЋС‚ вЂ” Р·Р°РїСѓСЃРє РїСЂРµСЂРІР°РЅ.' }
+        if ($t1.Length -lt 8) { throw 'РџР°СЂРѕР»СЊ РєРѕСЂРѕС‡Рµ 8 СЃРёРјРІРѕР»РѕРІ вЂ” РїСЂРѕС€РёРІРєР° РјРѕР¶РµС‚ РµРіРѕ РЅРµ РїСЂРёРЅСЏС‚СЊ.' }
         $script:Pass = $t1
-        Log 'Пароль: введён вручную (-AskPassword). В лог НЕ пишется.'
+        Log 'РџР°СЂРѕР»СЊ: РІРІРµРґС‘РЅ РІСЂСѓС‡РЅСѓСЋ (-AskPassword). Р’ Р»РѕРі РќР• РїРёС€РµС‚СЃСЏ.'
     } else {
-        throw 'Укажите -NewPassword, -AskPassword или -Generate'
+        throw 'РЈРєР°Р¶РёС‚Рµ -NewPassword, -AskPassword РёР»Рё -Generate'
     }
 }
 
 $ReservedNames = @('admin','default','888888','Ohrana','zbx','user')
 
-# ---------- логины учёток ----------
+# ---------- Р»РѕРіРёРЅС‹ СѓС‡С‘С‚РѕРє ----------
 if (-not $All -and @($Users).Count -eq 0) {
-    $inp = Read-Host 'Логин учётки для смены пароля (несколько — через запятую)'
+    $inp = Read-Host 'Р›РѕРіРёРЅ СѓС‡С‘С‚РєРё РґР»СЏ СЃРјРµРЅС‹ РїР°СЂРѕР»СЏ (РЅРµСЃРєРѕР»СЊРєРѕ вЂ” С‡РµСЂРµР· Р·Р°РїСЏС‚СѓСЋ)'
     $Users = @($inp -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
-    if (@($Users).Count -eq 0) { throw 'Не указан ни один логин — запуск прерван.' }
-    Log ('Целевые учётки: ' + ($Users -join ', '))
+    if (@($Users).Count -eq 0) { throw 'РќРµ СѓРєР°Р·Р°РЅ РЅРё РѕРґРёРЅ Р»РѕРіРёРЅ вЂ” Р·Р°РїСѓСЃРє РїСЂРµСЂРІР°РЅ.' }
+    Log ('Р¦РµР»РµРІС‹Рµ СѓС‡С‘С‚РєРё: ' + ($Users -join ', '))
     foreach ($r in $ReservedNames) {
         if ($Users -icontains $r) {
-            Log ('ВНИМАНИЕ: ' + $r + ' — системная учётка; после смены пароля обновите реквизиты в NvrList обоих скриптов!')
+            Log ('Р’РќРРњРђРќРР•: ' + $r + ' вЂ” СЃРёСЃС‚РµРјРЅР°СЏ СѓС‡С‘С‚РєР°; РїРѕСЃР»Рµ СЃРјРµРЅС‹ РїР°СЂРѕР»СЏ РѕР±РЅРѕРІРёС‚Рµ СЂРµРєРІРёР·РёС‚С‹ РІ NvrList РѕР±РѕРёС… СЃРєСЂРёРїС‚РѕРІ!')
         }
     }
 }
@@ -107,7 +107,7 @@ foreach ($t in $targets) {
     Write-Host ''
     Write-Host ('=== ' + $t.Name + ' (' + $t.Uri + ') ===')
     try { $sess = New-DahuaSession -Ip $ip -User $t.User -Password $t.Pass }
-    catch { Log ('Подключение не удалось: ' + $_.Exception.Message); continue }
+    catch { Log ('РџРѕРґРєР»СЋС‡РµРЅРёРµ РЅРµ СѓРґР°Р»РѕСЃСЊ: ' + $_.Exception.Message); continue }
 
     $devUsers = @(Get-DahuaUsers -Session $sess)
     $names = @($devUsers | ForEach-Object { [string]$_.Name })
@@ -121,32 +121,32 @@ foreach ($t in $targets) {
     } else {
         $list = @($Users | Where-Object { $names -icontains $_ })
         foreach ($m in @($Users | Where-Object { $names -inotcontains $_ })) {
-            Log ('Учётка ' + $m + ' на устройстве не найдена — пропуск')
+            Log ('РЈС‡С‘С‚РєР° ' + $m + ' РЅР° СѓСЃС‚СЂРѕР№СЃС‚РІРµ РЅРµ РЅР°Р№РґРµРЅР° вЂ” РїСЂРѕРїСѓСЃРє')
         }
     }
-    if ($list.Count -eq 0) { Log 'Нечего менять — пропуск'; $sess = $null; continue }
+    if ($list.Count -eq 0) { Log 'РќРµС‡РµРіРѕ РјРµРЅСЏС‚СЊ вЂ” РїСЂРѕРїСѓСЃРє'; $sess = $null; continue }
 
     foreach ($n in $list) {
         if ($n -ieq 'admin' -and $t.User -ine 'admin') {
-            Log ('Смена пароля admin под учёткой ' + $t.User + ' — прав не хватит, пропуск')
+            Log ('РЎРјРµРЅР° РїР°СЂРѕР»СЏ admin РїРѕРґ СѓС‡С‘С‚РєРѕР№ ' + $t.User + ' вЂ” РїСЂР°РІ РЅРµ С…РІР°С‚РёС‚, РїСЂРѕРїСѓСЃРє')
             continue
         }
         $newPass = $script:Pass
         if ($Generate -and $Apply) { $newPass = New-DahuaPassword }
-        if (-not $Apply) { Log ('PLAN  ' + $t.Name + ' :: ' + $n + ' — пароль будет сменён'); continue }
-        #if (-not $Apply) { Log ('PLAN  ' + $n + ' — пароль будет сменён'); continue }
+        if (-not $Apply) { Log ('PLAN  ' + $t.Name + ' :: ' + $n + ' вЂ” РїР°СЂРѕР»СЊ Р±СѓРґРµС‚ СЃРјРµРЅС‘РЅ'); continue }
+        #if (-not $Apply) { Log ('PLAN  ' + $n + ' вЂ” РїР°СЂРѕР»СЊ Р±СѓРґРµС‚ СЃРјРµРЅС‘РЅ'); continue }
         try {
             Invoke-DahuaRpc -Session $sess -Method 'userManager.modifyUser' `
                 -Params @{ name = $n; user = @{ Name = $n; Password = $newPass } } | Out-Null
             Start-Sleep -Milliseconds 800
             if (Test-DahuaUser -Session $sess -Name $n -Password $newPass) {
-                Log ('OK    ' + $n + ' — пароль сменён, вход проверен')
+                Log ('OK    ' + $n + ' вЂ” РїР°СЂРѕР»СЊ СЃРјРµРЅС‘РЅ, РІС…РѕРґ РїСЂРѕРІРµСЂРµРЅ')
                 $script:Report += [pscustomobject]@{ Nvr = $t.Name; Uri = $t.Uri; Account = $n; Password = $newPass }
             } else {
-                Log ('ОШИБКА ' + $n + ' — RPC прошёл, но вход с новым паролем не удался. Сверить вручную!')
+                Log ('РћРЁРР‘РљРђ ' + $n + ' вЂ” RPC РїСЂРѕС€С‘Р», РЅРѕ РІС…РѕРґ СЃ РЅРѕРІС‹Рј РїР°СЂРѕР»РµРј РЅРµ СѓРґР°Р»СЃСЏ. РЎРІРµСЂРёС‚СЊ РІСЂСѓС‡РЅСѓСЋ!')
             }
         } catch {
-            Log ('ОШИБКА ' + $n + ': ' + $_.Exception.Message)
+            Log ('РћРЁРР‘РљРђ ' + $n + ': ' + $_.Exception.Message)
         }
     }
     $sess = $null
@@ -155,7 +155,7 @@ foreach ($t in $targets) {
 if ($Apply -and @($script:Report).Count -gt 0) {
     $csv = Join-Path $PSScriptRoot $CredsCsv
     $script:Report | Export-Csv -LiteralPath $csv -NoTypeInformation -Encoding UTF8
-    Log ('Реквизиты записаны: ' + $csv + ' — файл в ОТКРЫТОМ виде, уберите в защищённое место')
+    Log ('Р РµРєРІРёР·РёС‚С‹ Р·Р°РїРёСЃР°РЅС‹: ' + $csv + ' вЂ” С„Р°Р№Р» РІ РћРўРљР Р«РўРћРњ РІРёРґРµ, СѓР±РµСЂРёС‚Рµ РІ Р·Р°С‰РёС‰С‘РЅРЅРѕРµ РјРµСЃС‚Рѕ')
 }
-if (-not $Apply) { Log 'Dry-run: ничего не изменено. Для применения добавьте -Apply.' }
-Log 'Готово.'
+if (-not $Apply) { Log 'Dry-run: РЅРёС‡РµРіРѕ РЅРµ РёР·РјРµРЅРµРЅРѕ. Р”Р»СЏ РїСЂРёРјРµРЅРµРЅРёСЏ РґРѕР±Р°РІСЊС‚Рµ -Apply.' }
+Log 'Р“РѕС‚РѕРІРѕ.'
