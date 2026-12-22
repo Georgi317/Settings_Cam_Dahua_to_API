@@ -1,4 +1,4 @@
-﻿<#
+<#
 CreateGroupByChannels.ps1  (v5.3)
 
 Создаёт OU-структуру в AD по каналам Dahua NVR.
