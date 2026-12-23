@@ -193,47 +193,72 @@ foreach ($target in $targets) {
                 Dn   = "CN=$gName,$ouSy"
                 Desc = "dahua://$ouAliasName/sys@$sr"
             })
-        }
-
-        # ================= Вывод плана =================
-        Write-Host ''
-        Write-Host 'План (dry-run: только показывает. -Apply — создаёт):' -ForegroundColor Yellow
-        foreach ($p in $plan) {
-            $mark = if (Test-AdObjectExists $p.Dn) { '[OK]   ' } else { '[DRY]  ' }
-            if ($p.Kind -eq 'OU') {
-                Write-Host "$mark OU  $($p.Dn)  $($p.Desc)"
-            } else {
-                Write-Host "$mark GRP $($p.Dn)  ->  $($p.Desc)"
+        }  
+        # v5.4: индекс существующих групп по description.
+        # Имя группы строится из названия канала и меняется при переименовании
+        # камеры, а description (dahua://АЛИАС/channels/NN) стабилен — матчим по нему.
+        $existingByDesc = @{}
+        foreach ($ou in @($ouCh, $ouRi, $ouSy)) {
+            if (Test-AdObjectExists $ou) {
+                Get-ADGroup -Filter * -SearchBase $ou -SearchScope OneLevel -Properties Description |
+                    ForEach-Object { if ($_.Description) { $existingByDesc[[string]$_.Description] = $_ } }
             }
         }
-        Write-Host ''
 
-        if (-not $Apply) {
-            Write-Host 'Dry-run: ничего не создано. Запустите ещё раз с -Apply.' -ForegroundColor Yellow
-            continue
+
+               # ================= Вывод плана =================
+        $mode = if ($Apply) { 'применение' } else { 'dry-run: только показывает. -Apply — создаёт/переименовывает' }
+        Write-Host ''
+        Write-Host "План ($mode):" -ForegroundColor Yellow
+        foreach ($p in $plan) {
+            if (Test-AdObjectExists $p.Dn) {
+                $mark = '[OK]   '
+                if ($p.Kind -eq 'Group') {
+                    $owner = $existingByDesc[$p.Desc]
+                    if ($owner -and $owner.DistinguishedName -cne $p.Dn) {
+                        Write-Host ("[WARN]  GRP " + $p.Dn + "  ->  " + $p.Desc +
+                                    "  (ДУБЛИКАТ: то же description у " + $owner.Name + ")") -ForegroundColor Yellow
+                        continue
+                    }
+                }
+            } elseif ($p.Kind -eq 'Group' -and $existingByDesc.ContainsKey($p.Desc)) {
+                $mark = '[RNM]  '   # группа есть, но с именем по старому названию канала — будет переименована
+            } else {
+                $mark = '[DRY]  '
+            }
+            if ($p.Kind -eq 'OU') { Write-Host "$mark OU  $($p.Dn)  $($p.Desc)" }
+            else                  { Write-Host "$mark GRP $($p.Dn)  ->  $($p.Desc)" }
         }
 
-        # ================= Apply =================
+             # ================= Apply =================
         foreach ($p in $plan) {
             if (Test-AdObjectExists $p.Dn) { Write-Host "[OK]     $($p.Dn)"; continue }
             try {
                 if ($p.Kind -eq 'OU') {
                     New-ADObject -Name $p.Name -Type organizationalUnit -Path $p.Path -Description $p.Desc -ProtectedFromAccidentalDeletion:$false | Out-Null
+                    Write-Host "[CREATE] $($p.Dn)" -ForegroundColor Green
                 } else {
-                    New-ADGroup -Name $p.Name -GroupScope Global -GroupCategory Security -Path $p.Path -Description $p.Desc | Out-Null
+                    $owner = $existingByDesc[$p.Desc]
+                    if ($owner) {
+                        # канал переименован на NVR: меняем только имя группы,
+                        # description и членства сохраняются
+                        if ($owner.SamAccountName -cne $p.Name) {
+                            Set-ADGroup -Identity $owner.DistinguishedName -SamAccountName $p.Name
+                        }
+                        if ($owner.Name -cne $p.Name) {
+                            Rename-ADObject -Identity $owner.DistinguishedName -NewName $p.Name
+                        }
+                        Write-Host "[RENAME] $($owner.Name)  ->  $($p.Dn)" -ForegroundColor Cyan
+                    } else {
+                        New-ADGroup -Name $p.Name -GroupScope Global -GroupCategory Security -Path $p.Path -Description $p.Desc | Out-Null
+                        Write-Host "[CREATE] $($p.Dn)" -ForegroundColor Green
+                    }
                 }
-                Write-Host "[CREATE] $($p.Dn)" -ForegroundColor Green
             } catch {
                 Write-Host "[ERROR]  $($p.Dn): $($_.Exception.Message)" -ForegroundColor Red
             }
         }
 
-        Write-Host ''
-        Write-Host "Готово: $ouAliasName." -ForegroundColor Green
-    } catch {
-        Write-Host "[FAIL]   $($target.Name) ($($target.Uri)): $($_.Exception.Message)" -ForegroundColor Red
-        continue
-    }
 }
 
 Write-Host ''
